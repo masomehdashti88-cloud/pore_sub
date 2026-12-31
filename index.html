@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marz Sub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
+          colors: { primary: '#6366f1' }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Vazirmatn', sans-serif; }
+    .card-shadow { box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08); }
+    .dark .card-shadow { box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45); }
+  </style>
+</head>
+<body class="bg-[#f4f6fb] dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors">
+  <div class="max-w-xl mx-auto px-4 py-8 space-y-5">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2">
+        <button id="adminToggleBtn" onclick="handleAdminButton()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold flex items-center gap-1.5 hover:border-indigo-400 transition">
+          <i id="adminIcon" data-lucide="lock" class="w-4 h-4 text-indigo-600"></i>
+          <span id="adminLabel">ورود مدیر</span>
+        </button>
+        <div id="adminToolbar" class="hidden items-center gap-1.5 flex-wrap">
+          <button onclick="openSettingsModal()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-indigo-700 transition">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            تنظیمات اشتراک
+          </button>
+          <button onclick="openAddModal()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-700 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            افزودن کانفیگ
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSubModal()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold flex items-center gap-1.5 hover:border-indigo-400 transition">
+          <i data-lucide="link-2" class="w-4 h-4 text-indigo-600"></i>
+          لینک اشتراک
+        </button>
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition" title="تغییر تم">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="text-center space-y-2 pt-1">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+      </div>
+      <h1 id="subNameDisplay" class="text-2xl font-extrabold tracking-tight">Marz Sub</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Subscription</p>
+      <div>
+        <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Active
+        </span>
+      </div>
+    </div>
+
+    <!-- Traffic Usage -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 card-shadow space-y-5">
+      <div class="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
+        <i data-lucide="activity" class="w-4 h-4"></i>
+        TRAFFIC USAGE
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-6">
+        <div class="relative w-28 h-28 shrink-0">
+          <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-100 dark:text-slate-800" />
+            <circle id="donutArc" cx="50" cy="50" r="40" fill="none" stroke="#6366f1" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="128" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="percentText" class="text-lg font-extrabold">51%</span>
+            <span class="text-[11px] text-slate-400">used</span>
+          </div>
+        </div>
+
+        <div class="flex-1 w-full space-y-2.5 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+              <i data-lucide="download" class="w-4 h-4"></i> Download
+            </span>
+            <span id="downloadText" class="font-bold">5.13 GB</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+              <i data-lucide="upload" class="w-4 h-4"></i> Upload
+            </span>
+            <span id="uploadText" class="font-bold">0 B</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+              <i data-lucide="database" class="w-4 h-4"></i> Remaining
+            </span>
+            <span id="remainingText" class="font-bold">4.87 GB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 51%"></div>
+      </div>
+    </section>
+
+    <!-- Details -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 card-shadow space-y-4">
+      <div class="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
+        <i data-lucide="info" class="w-4 h-4"></i>
+        DETAILS
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5 text-slate-400 text-xs">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Expires
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="expireDisplay" class="font-bold">Jan 1, 2027</span>
+            <span id="daysLeftBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300">1d left</span>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5 text-slate-400 text-xs">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Last online
+          </div>
+          <div id="lastOnlineDisplay" class="font-bold">Never</div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5 text-slate-400 text-xs">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i> Total limit
+          </div>
+          <div id="totalLimitDisplay" class="font-bold">10.00 GB</div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5 text-slate-400 text-xs">
+            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i> Used
+          </div>
+          <div id="usedDisplay" class="font-bold">5.13 GB</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Configs -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 card-shadow space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
+          <i data-lucide="link" class="w-4 h-4"></i>
+          CONFIGS (<span id="configCount">0</span>)
+        </div>
+        <div id="adminConfigActions" class="hidden items-center gap-2 text-xs">
+          <button onclick="exportJson()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">خروجی JSON</button>
+          <button onclick="clearAllConfigs()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300 hover:bg-rose-100 transition">حذف همه</button>
+        </div>
+      </div>
+      <div id="configList" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+      <h2 class="text-lg font-bold">ورود مدیر</h2>
+      <p class="text-xs text-slate-500">رمز پیش‌فرض: 1234</p>
+      <input id="adminPinInput" type="password" placeholder="رمز عبور مدیر" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('loginModal')" class="px-4 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800">انصراف</button>
+        <button onclick="verifyAdminPin()" class="px-4 py-2 rounded-xl text-xs bg-indigo-600 text-white font-semibold">ورود</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold">تنظیمات اشتراک</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="text-xs text-slate-500">نام اشتراک</label>
+          <input id="inpName" type="text" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">وضعیت</label>
+          <select id="inpStatus" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
+            <option value="Active">Active</option>
+            <option value="Limited">Limited</option>
+            <option value="Expired">Expired</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">حجم کل (GB)</label>
+          <input id="inpTotal" type="number" step="0.01" min="0" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">دانلود (GB)</label>
+          <input id="inpDownload" type="number" step="0.01" min="0" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">آپلود (GB)</label>
+          <input id="inpUpload" type="number" step="0.01" min="0" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">تاریخ انقضا</label>
+          <input id="inpExpire" type="date" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Last online</label>
+          <input id="inpLastOnline" type="text" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">رمز جدید مدیر (اختیاری)</label>
+          <input id="inpNewPin" type="password" placeholder="تغییر رمز" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800">بستن</button>
+        <button onclick="saveSettings()" class="px-4 py-2 rounded-xl text-xs bg-indigo-600 text-white font-semibold">ذخیره تغییرات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Config Modal -->
+  <div id="addModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+      <h2 class="text-lg font-bold">افزودن کانفیگ (تکی یا چندتایی)</h2>
+      <textarea id="configInput" rows="6" dir="ltr" placeholder="vless://...&#10;vmess://...&#10;trojan://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('addModal')" class="px-4 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800">انصراف</button>
+        <button onclick="addConfigs()" class="px-4 py-2 rounded-xl text-xs bg-emerald-600 text-white font-semibold">افزودن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription Link Modal -->
+  <div id="subModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">لینک اشتراک و خروجی v2box</h2>
+        <button onclick="closeModal('subModal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-slate-500">لینک صفحه اشتراک (Shareable URL)</label>
+        <div class="flex gap-2">
+          <input id="shareUrlInput" type="text" readonly dir="ltr" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none" />
+          <button onclick="copyText(document.getElementById('shareUrlInput').value)" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">کپی</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-slate-500">متن خام Base64 (برای v2box)</label>
+        <textarea id="base64Output" rows="3" readonly dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none"></textarea>
+        <div class="flex gap-2">
+          <button onclick="copyText(document.getElementById('base64Output').value)" class="flex-1 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">کپی Base64</button>
+          <button onclick="downloadSubTxt()" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">دانلود فایل sub.txt</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center pt-2">
+        <div id="subQrBox" class="p-3 bg-white rounded-2xl"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config QR Modal -->
+  <div id="qrModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-6 space-y-4 text-center border border-slate-200 dark:border-slate-800">
+      <h3 id="qrTitle" class="text-sm font-bold truncate">QR Code</h3>
+      <div id="configQrBox" class="flex justify-center p-3 bg-white rounded-2xl mx-auto w-fit"></div>
+      <button onclick="closeModal('qrModal')" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">بستن</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'marz_sub_state_v1';
+    const defaultState = {
+      pin: '1234',
+      name: 'Marz Sub',
+      status: 'Active',
+      totalGB: 10,
+      downloadGB: 5.13,
+      uploadGB: 0,
+      expireDate: '2027-01-01',
+      lastOnline: 'Never',
+      configs: []
+    };
+
+    let state = loadState();
+    let isAdmin = false;
+
+    function loadState() {
+      try {
+        const hash = location.hash || '';
+        if (hash.startsWith('#data=')) {
+          const decoded = decodeURIComponent(escape(atob(hash.slice(6))));
+          const parsed = JSON.parse(decoded);
+          return { ...defaultState, ...parsed, pin: defaultState.pin };
+        }
+      } catch (e) {}
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...defaultState, ...JSON.parse(saved) };
+      } catch (e) {}
+      return { ...defaultState };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function formatGB(gb) {
+      const n = Number(gb) || 0;
+      if (n === 0) return '0 B';
+      if (n < 1) return `${(n * 1024).toFixed(0)} MB`;
+      return `${n.toFixed(2)} GB`;
+    }
+
+    function parseConfig(raw) {
+      const line = raw.trim();
+      const idx = line.indexOf('://');
+      const proto = idx > 0 ? line.slice(0, idx).toUpperCase() : 'CONFIG';
+      let name = line;
+      const hashIdx = line.indexOf('#');
+      if (hashIdx !== -1) {
+        try { name = decodeURIComponent(line.slice(hashIdx + 1)) || line; }
+        catch (e) { name = line.slice(hashIdx + 1) || line; }
+      }
+      let transport = '';
+      if (/type=ws|ws/i.test(line)) transport = 'WS';
+      else if (/type=grpc|grpc/i.test(line)) transport = 'GRPC';
+      else if (/type=tcp|tcp/i.test(line)) transport = 'TCP';
+      return { raw: line, proto, name, transport };
+    }
+
+    function render() {
+      document.getElementById('subNameDisplay').textContent = state.name || 'Marz Sub';
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = state.status;
+      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ' + (
+        state.status === 'Active'
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+          : state.status === 'Limited'
+          ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+          : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+      );
+
+      const usedGB = Math.max(0, (Number(state.downloadGB) || 0) + (Number(state.uploadGB) || 0));
+      const totalGB = Math.max(0, Number(state.totalGB) || 0);
+      const remainingGB = Math.max(0, totalGB - usedGB);
+      const pct = totalGB > 0 ? Math.min(100, Math.round((usedGB / totalGB) * 100)) : 0;
+
+      document.getElementById('percentText').textContent = `${pct}%`;
+      document.getElementById('downloadText').textContent = formatGB(state.downloadGB);
+      document.getElementById('uploadText').textContent = formatGB(state.uploadGB);
+      document.getElementById('remainingText').textContent = formatGB(remainingGB);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      const circumference = 2 * Math.PI * 40;
+      document.getElementById('donutArc').style.strokeDashoffset = circumference - (pct / 100) * circumference;
+
+      document.getElementById('totalLimitDisplay').textContent = `${totalGB.toFixed(2)} GB`;
+      document.getElementById('usedDisplay').textContent = formatGB(usedGB);
+      document.getElementById('lastOnlineDisplay').textContent = state.lastOnline || 'Never';
+
+      if (state.expireDate) {
+        const exp = new Date(state.expireDate + 'T00:00:00');
+        document.getElementById('expireDisplay').textContent = exp.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const diffDays = Math.ceil((exp - new Date()) / (1000 * 60 * 60 * 24));
+        document.getElementById('daysLeftBadge').textContent = diffDays >= 0 ? `${diffDays}d left` : 'Expired';
+      }
+
+      document.getElementById('adminToolbar').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminToolbar').classList.toggle('flex', isAdmin);
+      document.getElementById('adminConfigActions').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminConfigActions').classList.toggle('flex', isAdmin);
+      document.getElementById('adminLabel').textContent = isAdmin ? 'خروج مدیر' : 'ورود مدیر';
+      document.getElementById('adminIcon').setAttribute('data-lucide', isAdmin ? 'unlock' : 'lock');
+
+      const list = document.getElementById('configList');
+      document.getElementById('configCount').textContent = state.configs.length;
+      if (!state.configs.length) {
+        list.innerHTML = '<div class="text-center text-sm text-slate-400 py-6">هنوز کانفیگی اضافه نشده است.</div>';
+      } else {
+        list.innerHTML = state.configs.map((raw, i) => {
+          const c = parseConfig(raw);
+          return `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold text-sm flex items-center justify-center shrink-0">${c.proto[0] || 'C'}</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white">${c.proto}</span>
+                    ${c.transport ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-white">${c.transport}</span>` : ''}
+                  </div>
+                  <p class="text-xs font-medium truncate mt-1" dir="auto">${escapeHtml(c.name)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="copyText(state.configs[${i}])" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400" title="کپی">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button onclick="showConfigQr(${i})" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400" title="QR Code">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                </button>
+                ${isAdmin ? `<button onclick="deleteConfig(${i})" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 hover:bg-rose-100" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function handleAdminButton() {
+      if (isAdmin) { isAdmin = false; render(); return; }
+      document.getElementById('adminPinInput').value = '';
+      openModal('loginModal');
+    }
+
+    function verifyAdminPin() {
+      const val = document.getElementById('adminPinInput').value;
+      if (val === state.pin) {
+        isAdmin = true;
+        closeModal('loginModal');
+        render();
+      } else {
+        alert('رمز اشتباه است.');
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('inpName').value = state.name;
+      document.getElementById('inpStatus').value = state.status;
+      document.getElementById('inpTotal').value = state.totalGB;
+      document.getElementById('inpDownload').value = state.downloadGB;
+      document.getElementById('inpUpload').value = state.uploadGB;
+      document.getElementById('inpExpire').value = state.expireDate;
+      document.getElementById('inpLastOnline').value = state.lastOnline;
+      document.getElementById('inpNewPin').value = '';
+      openModal('settingsModal');
+    }
+
+    function saveSettings() {
+      state.name = document.getElementById('inpName').value.trim() || 'Marz Sub';
+      state.status = document.getElementById('inpStatus').value;
+      state.totalGB = Number(document.getElementById('inpTotal').value) || 0;
+      state.downloadGB = Number(document.getElementById('inpDownload').value) || 0;
+      state.uploadGB = Number(document.getElementById('inpUpload').value) || 0;
+      state.expireDate = document.getElementById('inpExpire').value;
+      state.lastOnline = document.getElementById('inpLastOnline').value.trim() || 'Never';
+      const newPin = document.getElementById('inpNewPin').value.trim();
+      if (newPin) state.pin = newPin;
+      saveState();
+      closeModal('settingsModal');
+      render();
+    }
+
+    function openAddModal() {
+      document.getElementById('configInput').value = '';
+      openModal('addModal');
+    }
+
+    function addConfigs() {
+      const lines = document.getElementById('configInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return;
+      state.configs.push(...lines);
+      saveState();
+      closeModal('addModal');
+      render();
+    }
+
+    function deleteConfig(i) {
+      state.configs.splice(i, 1);
+      saveState();
+      render();
+    }
+
+    function clearAllConfigs() {
+      if (!confirm('همه کانفیگ‌ها حذف شوند؟')) return;
+      state.configs = [];
+      saveState();
+      render();
+    }
+
+    function getBase64Sub() {
+      const text = state.configs.join('\n');
+      return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    function openSubModal() {
+      const payload = {
+        name: state.name,
+        status: state.status,
+        totalGB: state.totalGB,
+        downloadGB: state.downloadGB,
+        uploadGB: state.uploadGB,
+        expireDate: state.expireDate,
+        lastOnline: state.lastOnline,
+        configs: state.configs
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const shareUrl = `${location.origin}${location.pathname}#data=${encodeURIComponent(encoded)}`;
+      document.getElementById('shareUrlInput').value = shareUrl;
+      document.getElementById('base64Output').value = getBase64Sub();
+
+      const qrBox = document.getElementById('subQrBox');
+      qrBox.innerHTML = '';
+      new QRCode(qrBox, { text: shareUrl, width: 150, height: 150 });
+      openModal('subModal');
+    }
+
+    function downloadSubTxt() {
+      const blob = new Blob([getBase64Sub()], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sub.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showConfigQr(i) {
+      const raw = state.configs[i];
+      document.getElementById('qrTitle').textContent = parseConfig(raw).name;
+      const box = document.getElementById('configQrBox');
+      box.innerHTML = '';
+      new QRCode(box, { text: raw, width: 180, height: 180 });
+      openModal('qrModal');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'marz-sub-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt).then(() => alert('کپی شد.'));
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('marz_sub_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+      lucide.createIcons();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    if (localStorage.getItem('marz_sub_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    render();
+  </script>
+</body>
+</html>
